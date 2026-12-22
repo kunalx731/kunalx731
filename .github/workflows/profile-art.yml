@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [scripts/**, .github/workflows/profile-art.yml]
+    paths: [scripts/**, assets/**, .github/workflows/profile-art.yml]
 
 permissions:
   contents: write
