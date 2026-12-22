@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="56" viewBox="0 0 200 56" role="img" aria-label="LinkedIn" fill="none"><style>
+text { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, 'Segoe UI Variable Display', 'Segoe UI', Helvetica, Arial, sans-serif; }
+.mono { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace; }
+.tw { animation: tw 4.5s ease-in-out infinite; }
+@keyframes tw { 50% { opacity: .15; } }
+.in { animation: in 1.4s cubic-bezier(.22,1,.36,1) backwards; }
+@keyframes in { from { opacity: 0; transform: translateY(14px); } }
+@keyframes fade { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .in, .fig, .open { animation-name: fade; } .shoot { display: none; } }
+</style><g class="in"><rect x=".6" y=".6" width="198.8" height="54.8" rx="27.4" fill="#151b25" stroke="#e3b26b" stroke-opacity=".28" stroke-width="1.2"/><path d="M-5.5 -9.5H5.5a4 4 0 0 1 4 4V5.5a4 4 0 0 1 -4 4H-5.5a4 4 0 0 1 -4 -4V-5.5a4 4 0 0 1 4 -4ZM-4.5 -1V5M-4.5 -4.6V-4.4M-1 5V-1M-1 1.5C-1 -.5 4.5 -1.5 4.5 2V5" transform="translate(36 28)" stroke="#f5f5f7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><text x="60" y="35" font-size="20" font-weight="500" letter-spacing="-.2" fill="#f5f5f7">LinkedIn</text></g></svg>
