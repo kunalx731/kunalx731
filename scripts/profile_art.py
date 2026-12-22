@@ -1,7 +1,9 @@
-"""Render the profile artwork: hero, toolbox, open-source card and contact pills.
+"""Render the profile artwork: hero, open-source card and contact pills.
 
-The hero is a line-drawn doodle around Kunal meditating under a starry sky: a thin sun, dashed orbits with labelled
-nodes, small yoga-pose sketches and scattered marks, all drawn here as SVG. The live activity panel
+The toolbox is a row of skillicons.dev icons straight in the README.
+
+The hero is Kunal meditating under a quiet starry sky, inside a thin line-drawn sun and two dashed orbits,
+all drawn here as SVG. The live activity panel
 comes from the github-readme-stats deployment (/api/profile) and shares this look.
 
     python scripts/profile_art.py dist
@@ -27,7 +29,7 @@ text { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, 
 .in { animation: in 1.4s cubic-bezier(.22,1,.36,1) backwards; }
 @keyframes in { from { opacity: 0; transform: translateY(14px); } }
 @keyframes fade { from { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .in, .node, .fig, .open { animation-name: fade; } .pose { animation: fade 1s ease-out backwards; } .shoot { display: none; } }
+@media (prefers-reduced-motion: reduce) { .in, .fig, .open { animation-name: fade; } .shoot { display: none; } }
 """
 
 DEFS = (f'<linearGradient id="title" x1="0" y1="0" x2="0" y2="1"><stop offset=".1" stop-color="#fff"/><stop offset=".5" stop-color="{T["ink"]}"/>'
@@ -49,7 +51,7 @@ def sky(w, h, seed):
     x, y = rng.uniform(w * .7, w - 40), rng.uniform(26, 70)
     out.append(f'<path class="tw" d="M{x:.0f} {y - 6:.0f}Q{x:.0f} {y:.0f} {x + 6:.0f} {y:.0f}Q{x:.0f} {y:.0f} {x:.0f} {y + 6:.0f}'
                f'Q{x:.0f} {y:.0f} {x - 6:.0f} {y:.0f}Q{x:.0f} {y:.0f} {x:.0f} {y - 6:.0f}Z" fill="#e3b26b" fill-opacity=".85"/>')
-    return f'<rect width="{w}" height="{h}" fill="url(#spill)"/>' + "".join(out)
+    return f'<rect width="{w}" height="{h}" fill="url(#spill)"/>'
 
 
 def svg(w, h, label, body, t, css="", backdrop=""):
@@ -67,13 +69,6 @@ def svg(w, h, label, body, t, css="", backdrop=""):
 AMBER, DOODLE = "#e3b26b", "#8e8e96"
 CX, CY = 870, 250  # centre of the sun and orbits, behind Kunal's head and chest
 R1, R2 = 192, 240  # orbit radii
-NODES = [("PyTorch", -42), ("LLM systems", -2), ("FastAPI", 36), ("Docker", 144), ("NVIDIA NeMo", 182), ("PostgreSQL", 222)]
-POSES = {  # one-line yoga doodles in a 40 x 40 box: (head, strokes)
-    "lunge": ((20, 5), ["M20 9V22", "M20 10L21 -1", "M19 22L28 27L29 36", "M19 22L10 30L3 36"]),
-    "warrior": ((18, 5), ["M18 9V22", "M4 13H32", "M18 22L28 28L29 36", "M18 22L4 36"]),
-    "dog": ((12, 27), ["M3 36L14 22L23 9", "M23 9L35 36", "M35 36H39"]),
-    "cobra": ((6, 17), ["M36 36L16 34L8 22", "M9 24L6 36"]),
-}
 FIGURE = dict(x=668.2, y=114.7, w=407.4, h=492)  # where the 2x figure asset sits; feet rest on y=595
 
 
@@ -105,71 +100,76 @@ def orbits():
             f'<g class="spin fast rev2"><circle cx="{CX - R1}" cy="{CY}" r="2.4" fill="#d9d9de" stroke="none"/></g></g>')
 
 
-def nodes():
-    out = []
-    for i, (label, deg) in enumerate(NODES):
-        x, y = polar(R1, deg)
-        ix, iy = polar(R1 - 34, deg)
-        right = math.cos(math.radians(deg)) > 0
-        out.append(f'<g class="node" style="animation-delay:{.9 + i * .14:.2f}s"><g class="pulse" style="animation-delay:{i * .9:.1f}s">'
-                   f'<path class="flow" d="M{ix:.1f} {iy:.1f}L{x:.1f} {y:.1f}" stroke="{AMBER}" stroke-opacity=".6" stroke-dasharray="3 4"/>'
-                   f'<rect x="{x - 5:.1f}" y="{y - 5:.1f}" width="10" height="10" rx="1.5" fill="#d9d9de"/>'
-                   f'<text x="{x + 16 if right else x - 16:.1f}" y="{y + 5:.1f}" text-anchor="{"start" if right else "end"}" '
-                   f'class="mono" font-size="15" letter-spacing=".3" fill="#c9c9ce">{label}</text></g></g>')
-    return "".join(out)
-
-
-def poses():
-    out = []
-    spots = [("lunge", *polar(R2, -68)), ("warrior", *polar(R2, -112)), ("cobra", 598, 560), ("dog", 1112, 560)]
-    for i, (name, x, y) in enumerate(spots):
-        (hx, hy), strokes = POSES[name]
-        out.append(f'<g transform="translate({x - 24:.1f} {y - 26:.1f}) scale(1.2)"><g class="pose" style="animation-delay:{1.2 + i * .25:.2f}s, -{i * 2.5:.1f}s">'
-                   f'<circle cx="{hx}" cy="{hy}" r="3.6"/><path d="{"".join(strokes)}"/></g></g>')
-    return f'<g fill="none" stroke="#d9d9de" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">{"".join(out)}</g>'
-
-
 def stars():
     """A quiet sky over the whole banner: pin-prick stars, a few four-point sparkles, teal motes near the sun."""
     rng, out = random.Random(7), []
-    for _ in range(120):
+    for _ in range(70):
         x, y = rng.uniform(10, W - 10), rng.uniform(8, 560)
         if 40 < x < 560 and 120 < y < 500 and rng.random() < .75:
             continue  # keep the name and description clean
         out.append(f'<circle class="tw" style="animation-duration:{rng.uniform(2.5, 7):.1f}s;animation-delay:-{rng.uniform(0, 7):.1f}s" '
                    f'cx="{x:.0f}" cy="{y:.0f}" r="{rng.choice([.5, .7, .7, .9, 1.1, 1.4])}" fill="{rng.choice(["#ffffff", "#dfe7ff", "#ffe9c4"])}" '
                    f'fill-opacity="{rng.uniform(.35, .9):.2f}"/>')
-    for _ in range(14):
+    for _ in range(6):
         r, deg = rng.uniform(80, 300), rng.uniform(0, 360)
         x, y = polar(r, deg)
         if 600 < x < 1190 and 10 < y < 560 and abs(r - R1) > 10 and abs(r - R2) > 10:
             out.append(f'<circle class="tw" style="animation-delay:-{rng.uniform(0, 5):.1f}s" cx="{x:.0f}" cy="{y:.0f}" r="{rng.choice([1.6, 2.1])}" '
                        f'fill="#7fd8e6" filter="url(#soft)"/>')
-    for _ in range(9):
+    for _ in range(4):
         x, y, s = rng.uniform(560, 1180), rng.uniform(20, 540), rng.uniform(4, 7)
         out.append(f'<path class="tw" style="animation-duration:{rng.uniform(4, 8):.1f}s;animation-delay:-{rng.uniform(0, 8):.1f}s" '
                    f'd="M{x:.0f} {y - s:.1f}Q{x:.0f} {y:.0f} {x + s:.1f} {y:.0f}Q{x:.0f} {y:.0f} {x:.0f} {y + s:.1f}Q{x:.0f} {y:.0f} {x - s:.1f} {y:.0f}Q{x:.0f} {y:.0f} {x:.0f} {y - s:.1f}Z" '
                    f'fill="{rng.choice(["#ffffff", AMBER])}" fill-opacity=".85"/>')
-    for _ in range(5):
-        x, y = rng.uniform(80, 1100), rng.uniform(20, 300)
-        out.append(f'<path class="tw" style="animation-delay:-{rng.uniform(0, 5):.1f}s" d="M{x - 5:.0f} {y:.0f}h10M{x:.0f} {y - 5:.0f}v10" '
-                   f'stroke="{DOODLE}" stroke-width="1.2"/>')
     shooting = "".join(
         f'<g class="shoot" style="animation-delay:{d}s"><path d="M{x} {y}l-90 34" stroke="url(#trail)" stroke-width="1.6" stroke-linecap="round"/>'
-        f'<circle cx="{x}" cy="{y}" r="1.6" fill="#fff"/></g>' for x, y, d in ((520, 40, 3), (1150, 70, 9.5), (300, 20, 15)))
+        f'<circle cx="{x}" cy="{y}" r="1.6" fill="#fff"/></g>' for x, y, d in ((1150, 70, 4),))
     return "".join(out) + shooting
 
 
 def floor(x, y):
     rings = "".join(f'<ellipse cx="{x}" cy="{y}" rx="{rx}" ry="{rx * .16:.1f}" stroke-dasharray="{dash}"/>'
                     for rx, dash in ((250, "4 7"), (190, "none"), (130, "2 4")))
-    spokes = "".join(f'<path d="M{x + 60 * math.cos(math.radians(a)):.1f} {y + 60 * .16 * math.sin(math.radians(a)):.1f}'
-                     f'L{x + 280 * math.cos(math.radians(a)):.1f} {y + 280 * .16 * math.sin(math.radians(a)):.1f}"/>' for a in range(0, 360, 30))
     dots = "".join(f'<circle class="tw" style="animation-delay:-{i * .7:.1f}s" cx="{x + 190 * math.cos(math.radians(a)):.1f}" '
                    f'cy="{y + 190 * .16 * math.sin(math.radians(a)):.1f}" r="2.4" fill="{AMBER}" filter="url(#soft)"/>' for i, a in enumerate(range(0, 360, 45)))
     return (f'<ellipse cx="{x}" cy="{y}" rx="260" ry="46" fill="url(#pool)"/>'
-            f'<g class="floor" fill="none" stroke="{AMBER}" stroke-opacity=".5" stroke-width="1.2">{rings}{spokes}</g>{dots}'
+            f'<g class="floor" fill="none" stroke="{AMBER}" stroke-opacity=".5" stroke-width="1.2">{rings}</g>{dots}'
             f'<ellipse cx="{x}" cy="{y - 2}" rx="185" ry="16" fill="#000" fill-opacity=".55" filter="url(#shadow)"/>')
+
+
+def fonts():
+    """Inter and IBM Plex Mono (both SIL OFL, see assets/fonts), embedded so the banner looks the same everywhere."""
+    def face(family, file, weight):
+        data = base64.b64encode((ROOT / "assets" / "fonts" / file).read_bytes()).decode()
+        return f"@font-face {{ font-family: '{family}'; font-weight: {weight}; src: url(data:font/woff2;base64,{data}) format('woff2'); }}"
+    return (face("Inter KK", "Inter-var-latin.woff2", "100 900") + face("Plex KK", "IBMPlexMono-500-latin.woff2", "100 900") +
+            "svg text { font-family: 'Inter KK', Inter, sans-serif; } svg .mono { font-family: 'Plex KK', ui-monospace, monospace; }"
+            ".dot { animation: ping 2.4s cubic-bezier(0,0,.2,1) infinite; transform-box: fill-box; transform-origin: center; }"
+            "@keyframes ping { 75%, 100% { transform: scale(2.6); opacity: 0; } }"
+            ""
+            "@media (prefers-reduced-motion: reduce) { .dot { animation: none; opacity: 0; } }")
+
+
+GRID_DEFS = ('<pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" stroke="#fff" stroke-opacity=".05"/></pattern>'
+             '<radialGradient id="gridfade" gradientUnits="userSpaceOnUse" cx="300" cy="320" r="430"><stop offset="0" stop-color="#fff"/>'
+             '<stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><mask id="gridmask"><rect width="1200" height="620" fill="url(#gridfade)"/></mask>'
+             '<linearGradient id="title2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9da1ad"/><stop offset="1" stop-color="#5f636e"/></linearGradient>')
+
+
+def grid(h):
+    return f'<rect width="{W}" height="{h}" fill="url(#grid)" mask="url(#gridmask)"/>'
+
+
+def intro(t, x):
+    """A quiet status line, the name in a light/semibold pair with an amber full stop, and a one-line pitch."""
+    return f"""<g class="in" {after(.15)}><circle class="dot" cx="{x + 5}" cy="172" r="4.5" fill="{AMBER}"/><circle cx="{x + 5}" cy="172" r="4.5" fill="{AMBER}"/>
+<text x="{x + 22}" y="179" font-size="20" font-weight="500" letter-spacing="-.1" fill="{t['ink2']}">Data Scientist <tspan fill="#5d616c">—</tspan> <tspan fill="{t['mute']}" font-weight="400">AI &amp; machine learning</tspan></text></g>
+<g font-size="108" letter-spacing="-5" fill="{t['ink']}">
+<text class="in" x="{x - 5}" y="292" font-weight="300" {after(.3)}>Krishna</text>
+<text class="in" x="{x - 5}" y="396" font-weight="640" {after(.42)}>Kunal<tspan fill="{AMBER}">.</tspan></text></g>
+<g class="in" font-size="22" font-weight="400" letter-spacing="-.25" fill="#9da0aa" {after(.6)}>
+<text x="{x}" y="456">I build LLM systems, machine-learning models</text>
+<text x="{x}" y="487">and the data platforms behind them.</text></g>"""
 
 
 def hero(t):
@@ -183,10 +183,6 @@ def hero(t):
 .draw { stroke-dasharray: 1; animation: draw 2.2s cubic-bezier(.65,0,.35,1) .4s backwards; }
 .breathe { animation: breathe 5s ease-in-out infinite; }
 .halo { animation: glow 6s ease-in-out infinite; }
-.node { animation: in .9s cubic-bezier(.22,1,.36,1) backwards; }
-.pulse rect { animation: blink 5.4s ease-in-out infinite; animation-delay: inherit; }
-.flow { animation: flow 1.6s linear infinite; }
-.pose { animation: fade 1s ease-out backwards, float 7s ease-in-out infinite; }
 .tw { animation: tw 4.5s ease-in-out infinite; }
 .shoot { opacity: 0; animation: shoot 18s linear infinite; }
 .floor ellipse { animation: flow 3s linear infinite; }
@@ -197,9 +193,7 @@ def hero(t):
 @keyframes draw { from { stroke-dashoffset: 1; fill-opacity: 0; } }
 @keyframes breathe { 50% { stroke-opacity: .1; } }
 @keyframes glow { 50% { opacity: .6; } }
-@keyframes blink { 0%, 78%, 100% { fill: #d9d9de; } 86% { fill: #e3b26b; } }
 @keyframes flow { to { stroke-dashoffset: -14; } }
-@keyframes float { 50% { transform: translateY(-4px); } }
 @keyframes tw { 50% { opacity: .15; } }
 @keyframes shoot { 0% { opacity: 0; transform: translate(0, 0); } 1% { opacity: 1; } 5% { opacity: 0; transform: translate(-260px, 98px); } 100% { opacity: 0; transform: translate(-260px, 98px); } }
 @keyframes rise { from { opacity: 0; transform: translateY(16px); } }
@@ -216,27 +210,18 @@ def hero(t):
             f'<filter id="soft" x="-2" y="-2" width="5" height="5"><feGaussianBlur stdDeviation="1.6"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
             f'<filter id="shadow" x="-.3" y="-2" width="1.6" height="5"><feGaussianBlur stdDeviation="10"/></filter>')
     f = FIGURE
-    scene = (f'<defs>{defs}</defs><rect width="{W}" height="{h}" fill="url(#sky)"/>{stars()}'
+    scene = (f'<defs>{defs}{GRID_DEFS}</defs><rect width="{W}" height="{h}" fill="url(#sky)"/>{grid(h)}{stars()}'
              f'<circle class="halo" cx="{CX}" cy="{CY}" r="250" fill="url(#halo)"/>'
-             f'{orbits()}{sun()}{nodes()}{poses()}{floor(CX, 592)}'
+             f'{orbits()}{sun()}{floor(CX, 592)}'
              f'<g class="fig"><g class="breath"><image x="{f["x"]}" y="{f["y"]}" width="{f["w"]}" height="{f["h"]}" '
              f'href="data:image/webp;base64,{base64.b64encode(fig).decode()}"/></g></g>')
-    body = f"""<g font-weight="600" fill="url(#title)" font-size="118" letter-spacing="-5">
-<text class="in" x="{x - 6}" y="236" {after(.3)}>Krishna</text><text class="in" x="{x - 6}" y="348" {after(.45)}>Kunal</text></g>
-<text class="in" x="{x}" y="408" font-size="30" font-weight="600" letter-spacing="-.5" fill="{t['ink']}" {after(.7)}>Data Scientist</text>
-<g class="in" font-size="23" letter-spacing="-.2" fill="{t['mute']}" {after(.85)}><text x="{x}" y="452">I build LLM systems, machine-learning</text><text x="{x}" y="484">models and the data platforms behind them.</text></g>"""
+    body = intro(t, x)
     label = ("Krishna Kunal, Data Scientist. A doodle of Kunal meditating cross-legged under a starry sky, inside a line-drawn sun "
-             "and dashed orbits, with labels for PyTorch, LLM systems, FastAPI, Docker, NVIDIA NeMo and PostgreSQL.")
-    return svg(W, h, label, body, t, css, scene)
+             "and dashed orbits.")
+    return svg(W, h, label, body, t, fonts() + css, scene)
 
 
 # -------------------------------------------------------------------- sections
-
-TOOLBOX = [
-    ("Machine learning", ["Python", "PyTorch", "TensorFlow", "scikit-learn", "NVIDIA NeMo", "LightGBM", "OpenCV", "pandas"]),
-    ("Data & backend", ["FastAPI", "PostgreSQL", "MongoDB", "MySQL", "Node.js", "ONNX", "Supabase"]),
-    ("Ship", ["Docker", "Kubernetes", "AWS", "Vercel", "Next.js", "React", "TypeScript", "Git"]),
-]
 
 # Merged pull requests in other people's projects, newest first. The README links the card to the PR.
 CONTRIBUTIONS = [
@@ -259,46 +244,24 @@ def icon(path, x, y, color):
             f'stroke-linecap="round" stroke-linejoin="round"/>')
 
 
-def heading(t, title, rest):
-    return (f'<text class="in" x="{PAD}" y="88" font-size="42" font-weight="600" letter-spacing="-1.4" fill="{t["ink"]}">{title}'
-            f'<tspan fill="{t["mute"]}"> {rest}</tspan></text>')
-
-
-def rule(t, x, y, w):
-    return (f'<rect x="{x:g}" y="{y - 4}" width="8" height="8" rx="1.5" fill="#d9d9de"/>'
-            f'<path d="M{x + 16:g} {y}h{w - 16:g}" stroke="{t["edge"]}" stroke-opacity=".45" stroke-width="1.3" stroke-dasharray="3 6"/>')
-
-
-def toolbox(t):
-    gap, top, line = 48, 146, 44
-    col = (W - 2 * PAD - 2 * gap) / 3
-    parts = []
-    for c, (title, tools) in enumerate(TOOLBOX):
-        x = PAD + c * (col + gap)
-        names = "".join(f'<text x="{x + (i % 2) * (col / 2 + 14):g}" y="{top + 92 + i // 2 * line}">{escape(tool)}</text>' for i, tool in enumerate(tools))
-        parts.append(f'<g class="in" {after(.15 + c * .12)}>{rule(t, x, top, col)}'
-                     f'<text class="mono" x="{x:g}" y="{top + 42}" font-size="17" font-weight="500" letter-spacing=".5" fill="{t["accent"]}">{escape(title)}</text>'
-                     f'<g font-size="24" font-weight="500" letter-spacing="-.3" fill="{t["ink"]}">{names}</g></g>')
-    h = top + 92 + (max(len(tools) for _, tools in TOOLBOX) + 1) // 2 * line + 14
-    label = "Toolbox: " + ", ".join(tool for _, tools in TOOLBOX for tool in tools)
-    return svg(W, h, label, heading(t, "Toolbox.", "From notebook to production.") + "".join(parts), t)
-
-
 def opensource(t):
-    top, row = 134, 104
+    """One slim row per merged pull request, under a small amber label."""
+    top, row = 70, 74
     parts = []
     for i, c in enumerate(CONTRIBUTIONS):
         y = top + i * row
         parts.append(
-            f'<g class="in" {after(.15 + i * .12)}>{rule(t, PAD, y, W - 2 * PAD)}'
-            f'<text x="{PAD}" y="{y + 50}" font-size="27" font-weight="600" letter-spacing="-.5" fill="{t["ink"]}">{escape(c["repo"])}'
-            f'<tspan class="mono" dx="12" font-size="18" font-weight="400" letter-spacing="0" fill="{t["mute"]}">{escape(c["ref"])} · {escape(c["meta"])}</tspan></text>'
-            f'<text x="{PAD}" y="{y + 84}" font-size="22" fill="{t["ink2"]}">{escape(c["summary"])}</text>'
-            f'<text class="mono" x="{W - PAD - 34}" y="{y + 50}" text-anchor="end" font-size="19" font-weight="500" fill="{t["accent"]}">{escape(c["status"])}</text>'
-            f'<text x="{W - PAD}" y="{y + 84}" text-anchor="end" font-size="20" fill="{t["mute"]}">{escape(c["when"])}</text>'
-            f'{icon(ARROW, W - PAD - 9, y + 42, t["accent"])}</g>')
+            f'<g class="in" {after(.15 + i * .12)}>'
+            f'<text x="{PAD}" y="{y + 26}" font-size="25" font-weight="600" letter-spacing="-.5" fill="{t["ink"]}">{escape(c["repo"])}'
+            f'<tspan class="mono" dx="12" font-size="17" font-weight="400" letter-spacing="0" fill="{t["mute"]}">{escape(c["ref"])} · {escape(c["meta"])}</tspan></text>'
+            f'<text x="{PAD}" y="{y + 58}" font-size="20" fill="{t["ink2"]}">{escape(c["summary"])}</text>'
+            f'<text class="mono" x="{W - PAD - 34}" y="{y + 26}" text-anchor="end" font-size="18" font-weight="500" fill="{t["accent"]}">{escape(c["status"])}</text>'
+            f'<text x="{W - PAD}" y="{y + 58}" text-anchor="end" font-size="18" fill="{t["mute"]}">{escape(c["when"])}</text>'
+            f'{icon(ARROW, W - PAD - 9, y + 19, t["accent"])}</g>')
     label = "Open source: " + "; ".join(f'{c["repo"]} {c["ref"]}, {c["status"].lower()} {c["when"]}. {c["summary"]}' for c in CONTRIBUTIONS)
-    return svg(W, top + len(CONTRIBUTIONS) * row + 26, label, heading(t, "Open source.", "Fixes merged upstream.") + "".join(parts), t)
+    eyebrow = (f'<text class="in mono" x="{PAD}" y="44" font-size="16" font-weight="500" letter-spacing=".6" '
+               f'fill="{t["mute"]}">Open source</text>')
+    return svg(W, top + len(CONTRIBUTIONS) * row + 16, label, eyebrow + "".join(parts), t)
 
 
 def pill(t, name):
@@ -313,7 +276,7 @@ def pill(t, name):
 def main():
     out = Path(sys.argv[1] if len(sys.argv) > 1 else "dist")
     out.mkdir(parents=True, exist_ok=True)
-    files = {"hero": hero(T), "toolbox": toolbox(T), "opensource": opensource(T),
+    files = {"hero": hero(T), "opensource": opensource(T),
              **{f"pill-{name.lower()}": pill(T, name) for name in PILLS}}
     for name, content in files.items():
         (out / f"{name}.svg").write_text(content, encoding="utf-8")
